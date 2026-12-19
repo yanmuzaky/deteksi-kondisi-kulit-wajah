@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Riwayat Analisis — SkinClassify{% endblock %}
+{% block body_class %}page-history{% endblock %}
+
+{% block content %}
+{% set total = data|length %}
+{% set ns = namespace(conf_sum=0) %}
+{% for row in data %}
+  {% set ns.conf_sum = ns.conf_sum + row[3] %}
+{% endfor %}
+{% set avg_conf = (ns.conf_sum / total) if total > 0 else 0 %}
+
+<section class="page-hero">
+  <div class="container page-hero-inner">
+    <div class="page-hero-copy">
+      <span class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        Riwayat Analisis
+      </span>
+      <h1>Jejak Kulit Anda, <span class="gradient-text">Tersimpan Rapi.</span></h1>
+      <p>Lihat kembali hasil klasifikasi jenis kulit yang pernah Anda lakukan beserta tingkat keyakinan model.</p>
+    </div>
+
+    <a class="btn btn-primary" href="{{ url_for('index') }}#klasifikasi">
+      <svg class="icon" aria-hidden="true"><use href="#i-scan"></use></svg>
+      Analisis Baru
+    </a>
+  </div>
+</section>
+
+<section class="history-section">
+  <div class="container">
+    <!-- Statistik ringkas -->
+    <div class="stats-grid">
+      <article class="stat-card">
+        <span class="stat-icon">
+          <svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg>
+        </span>
+        <div class="stat-copy">
+          <p class="stat-label">Total Analisis</p>
+          <p class="stat-value">{{ total }}</p>
+          <p class="stat-sub">Semua riwayat tersimpan</p>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-alt">
+          <svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg>
+        </span>
+        <div class="stat-copy">
+          <p class="stat-label">Rata-rata Keyakinan</p>
+          <p class="stat-value">{{ "%.1f"|format(avg_conf) }}%</p>
+          <p class="stat-sub">Dari seluruh hasil analisis</p>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-soft">
+          <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+        </span>
+        <div class="stat-copy">
+          <p class="stat-label">Analisis Terakhir</p>
+          <p class="stat-value stat-value-text">{{ data[0][2] if data else 'Belum ada' }}</p>
+          <p class="stat-sub">{{ data[0][4] if data else 'Mulai analisis pertama Anda' }}</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- Tabel riwayat -->
+    <div class="history-card glass-card">
+      <div class="history-head">
+        <div class="card-head-left">
+          <span class="card-icon">
+            <svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg>
+          </span>
+          <div>
+            <h2 class="card-title">Semua Riwayat</h2>
+            <p class="card-subtitle">{{ total }} catatan analisis tersimpan</p>
+          </div>
+        </div>
+        {% if data %}
+        <span class="count-pill">{{ total }} data</span>
+        {% endif %}
+      </div>
+
+      {% if data %}
+      <!-- Tampilan tabel (desktop & tablet) -->
+      <div class="history-table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Gambar</th>
+              <th scope="col">Jenis Kulit</th>
+              <th scope="col">Keyakinan</th>
+              <th scope="col">Tanggal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in data %}
+            <tr>
+              <td class="row-index">{{ "%02d"|format(loop.index) }}</td>
+              <td>
+                <div class="file-cell">
+                  <span class="thumb">
+                    <img
+                      src="{{ url_for('static', filename='uploads/' ~ row[1]) }}"
+                      alt="Miniatur {{ row[1] }}"
+                      loading="lazy"
+                      onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+                    />
+                    <span class="thumb-fallback">
+                      <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
+                    </span>
+                  </span>
+                  <span class="file-name" title="{{ row[1] }}">{{ row[1] }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="skin-badge {{ row[2]|lower }}">{{ row[2] }}</span>
+              </td>
+              <td>
+                <div class="conf-cell">
+                  <span class="conf-number">{{ "%.2f"|format(row[3]) }}%</span>
+                  <span class="conf-track">
+                    <span class="conf-fill" style="width: {{ [row[3], 100]|min }}%"></span>
+                  </span>
+                </div>
+              </td>
+              <td>
+                <span class="date-cell">
+                  <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                  {{ row[4] }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tampilan kartu (mobile) -->
+      <div class="history-cards">
+        {% for row in data %}
+        <article class="history-mobile-card">
+          <div class="hm-top">
+            <span class="thumb">
+              <img
+                src="{{ url_for('static', filename='uploads/' ~ row[1]) }}"
+                alt="Miniatur {{ row[1] }}"
+                loading="lazy"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+              />
+              <span class="thumb-fallback">
+                <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
+              </span>
+            </span>
+            <div class="hm-file">
+              <p class="file-name" title="{{ row[1] }}">{{ row[1] }}</p>
+              <p class="hm-date">
+                <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                {{ row[4] }}
+              </p>
+            </div>
+          </div>
+          <div class="hm-bottom">
+            <span class="skin-badge {{ row[2]|lower }}">{{ row[2] }}</span>
+            <div class="conf-cell">
+              <span class="conf-number">{{ "%.2f"|format(row[3]) }}%</span>
+              <span class="conf-track">
+                <span class="conf-fill" style="width: {{ [row[3], 100]|min }}%"></span>
+              </span>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      {% else %}
+      <!-- Kondisi kosong -->
+      <div class="empty-state">
+        <div class="empty-icon">
+          <svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg>
+        </div>
+        <h3>Belum ada riwayat analisis</h3>
+        <p>Hasil klasifikasi kulit Anda akan tersimpan otomatis di halaman ini setelah melakukan analisis pertama.</p>
+        <a class="btn btn-primary" href="{{ url_for('index') }}#klasifikasi">
+          <svg class="icon" aria-hidden="true"><use href="#i-scan"></use></svg>
+          Mulai Analisis Pertama
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
