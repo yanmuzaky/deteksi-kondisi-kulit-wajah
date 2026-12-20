@@ -101,7 +101,11 @@ def predict():
     file.save(filepath)
 
     # Prediksi model YOLO
-    results = model(filepath, verbose=False)[0]
+    results = model(
+        filepath,
+        device="cpu",
+        verbose=False
+    )[0]
 
     raw_label = results.names[int(results.probs.top1)]
     label = raw_label.lower()               # normalisasi
