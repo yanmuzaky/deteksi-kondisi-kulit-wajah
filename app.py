@@ -1,16 +1,24 @@
 from flask import Flask, render_template, request, jsonify
 from datetime import datetime
+from werkzeug.utils import secure_filename
 import sqlite3
 import os
 from ultralytics import YOLO
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 app = Flask(__name__)
-app.config['UPLOAD_FOLDER'] = 'static/uploads'
+app.config['UPLOAD_FOLDER'] = '/tmp/uploads'
+# Lokasi model
+MODEL_PATH = os.path.join(BASE_DIR, 'model', 'best.pt')
+# Database sementara Vercel
+DB_PATH = '/tmp/history.db'
 
-# Load model klasifikasi
-model = YOLO('model/best.pt')
+# Load model
+model = YOLO(MODEL_PATH)
 
-DB_PATH = "data/history.db"
+os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
 # ==========================
 #  FUNGSI DATABASE
@@ -83,7 +91,13 @@ def predict():
 
     # Simpan file
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
-    filepath = os.path.join(app.config['UPLOAD_FOLDER'], file.filename)
+    filename = secure_filename(file.filename)
+
+    filepath = os.path.join(
+        app.config['UPLOAD_FOLDER'],
+        filename
+    )
+
     file.save(filepath)
 
     # Prediksi model YOLO
