@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#07060f" />
+  <meta name="description" content="SkinClassify membantu Anda mengenali jenis kulit dan mendapatkan rekomendasi perawatan personal dengan teknologi YOLO." />
+  <title>Riwayat Analisis — SkinClassify</title>
+
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="static/css/style.css" />
+  
+</head>
+<body class="page-history">
+  <a class="skip-link" href="#konten">Lewati ke konten utama</a>
+
+  <!-- Ikon SVG lokal (tanpa ketergantungan CDN ikon) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .962 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.962 0z"/>
+      <path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>
+    </symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+      <path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+    </symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+    </symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
+    </symbol>
+    <symbol id="i-lightbulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>
+    </symbol>
+    <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+    </symbol>
+    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+    </symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>
+    </symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 7h10v10"/><path d="M7 17 17 7"/>
+    </symbol>
+  </svg>
+
+  <div class="bg-ambient" aria-hidden="true">
+    <span class="orb orb-pink"></span>
+    <span class="orb orb-purple"></span>
+    <span class="orb orb-indigo"></span>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="/#beranda" aria-label="SkinClassify — kembali ke beranda">
+        <span class="brand-mark">
+          <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">Skin<span>Classify</span></span>
+          <span class="brand-tag">AI Skin Analysis</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Navigasi utama">
+        <a class="nav-link" href="/">Utama</a>
+        <a class="nav-link nav-tentang" href="/#tentang">Tentang</a>
+        <a class="nav-link active" href="/history" aria-current="page">Riwayat</a>
+      </nav>
+
+      <a class="btn btn-primary btn-sm header-cta" href="/#klasifikasi">
+        <svg class="icon" aria-hidden="true"><use href="#i-scan"></use></svg>
+        Analisis Sekarang
+      </a>
+    </div>
+  </header>
+
+  <main id="konten">
+    <section class="page-hero">
+  <div class="container page-hero-inner">
+    <div class="page-hero-copy">
+      <span class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        Riwayat Analisis
+      </span>
+      <h1>Jejak Kulit Anda, <span class="gradient-text">Tersimpan Rapi.</span></h1>
+      <p>Lihat kembali hasil klasifikasi jenis kulit yang pernah Anda lakukan beserta tingkat keyakinan model.</p>
+    </div>
+
+    <a class="btn btn-primary" href="/#klasifikasi">
+      <svg class="icon" aria-hidden="true"><use href="#i-scan"></use></svg>
+      Analisis Baru
+    </a>
+  </div>
+</section>
+
+<section class="history-section">
+  <div class="container">
+    <!-- Statistik ringkas -->
+    <div class="stats-grid">
+      <article class="stat-card">
+        <span class="stat-icon">
+          <svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg>
+        </span>
+        <div class="stat-copy">
+          <p class="stat-label">Total Analisis</p>
+          <p class="stat-value" id="statTotal">0</p>
+          <p class="stat-sub">Semua riwayat tersimpan</p>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-alt">
+          <svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg>
+        </span>
+        <div class="stat-copy">
+          <p class="stat-label">Rata-rata Keyakinan</p>
+          <p class="stat-value" id="statAvgConf">0.0%</p>
+          <p class="stat-sub">Dari seluruh hasil analisis</p>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon stat-icon-soft">
+          <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+        </span>
+        <div class="stat-copy">
+          <p class="stat-label">Analisis Terakhir</p>
+          <p class="stat-value stat-value-text" id="statLastLabel">Belum ada</p>
+          <p class="stat-sub" id="statLastDate">Mulai analisis pertama Anda</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- Tabel riwayat -->
+    <div class="history-card glass-card">
+      <div class="history-head">
+        <div class="card-head-left">
+          <span class="card-icon">
+            <svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg>
+          </span>
+          <div>
+            <h2 class="card-title">Semua Riwayat</h2>
+            <p class="card-subtitle" id="historySubtitle">0 catatan analisis tersimpan</p>
+          </div>
+        </div>
+        <span class="count-pill hidden" id="historyCountPill">0 data</span>
+      </div>
+
+      <!-- Tampilan tabel (desktop & tablet) -->
+      <div class="history-table-wrap hidden" id="historyTableWrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Gambar</th>
+              <th scope="col">Jenis Kulit</th>
+              <th scope="col">Keyakinan</th>
+              <th scope="col">Tanggal</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Tampilan kartu (mobile) -->
+      <div class="history-cards hidden" id="historyMobileCards"></div>
+
+      <!-- Kondisi kosong -->
+      <div class="empty-state" id="historyEmptyState">
+        <div class="empty-icon">
+          <svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg>
+        </div>
+        <h3>Belum ada riwayat analisis</h3>
+        <p>Hasil klasifikasi kulit Anda akan tersimpan otomatis di halaman ini setelah melakukan analisis pertama.</p>
+        <a class="btn btn-primary" href="/#klasifikasi">
+          <svg class="icon" aria-hidden="true"><use href="#i-scan"></use></svg>
+          Mulai Analisis Pertama
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="/#beranda" aria-label="SkinClassify — kembali ke beranda">
+            <span class="brand-mark">
+              <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>
+            </span>
+            <span class="brand-copy">
+              <span class="brand-name">Skin<span>Classify</span></span>
+              <span class="brand-tag">AI Skin Analysis</span>
+            </span>
+          </a>
+          <p>Membantu Anda memahami jenis kulit dan merawatnya dengan lebih percaya diri, didukung teknologi computer vision YOLO.</p>
+        </div>
+
+        <div class="footer-links">
+          <div class="footer-col">
+            <p class="footer-heading">Navigasi</p>
+            <a href="/#beranda">Utama</a>
+            <a href="/history">Riwayat</a>
+          </div>
+          <div class="footer-col">
+            <p class="footer-heading">Jelajahi</p>
+            <a href="/#tentang">Tentang</a>
+            <a href="/#teknologi">Teknologi YOLO</a>
+            <a href="/#klasifikasi">Klasifikasi Kulit</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 SkinClassify. Dibuat untuk penelitian capstone.</p>
+        <p class="footer-note">Hasil analisis bukan pengganti diagnosis medis profesional.</p>
+      </div>
+    </div>
+  </footer>
+
+    <script>
+    (() => {
+      "use strict";
+      const header = document.getElementById("siteHeader");
+      const updateHeader = () => {
+        if (header) header.classList.toggle("scrolled", window.scrollY > 12);
+      };
+      window.addEventListener("scroll", updateHeader, { passive: true });
+      updateHeader();
+
+      const escapeHtml = (str) =>
+        String(str || "").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem("skin_history") || "[]");
+        if (!Array.isArray(list)) list = [];
+      } catch (e) {
+        list = [];
+      }
+
+      const total = list.length;
+      const confSum = list.reduce((sum, item) => sum + (Number(item.confidence) || 0), 0);
+      const avgConf = total > 0 ? confSum / total : 0;
+
+      document.getElementById("statTotal").textContent = String(total);
+      document.getElementById("statAvgConf").textContent = `${avgConf.toFixed(1)}%`;
+      document.getElementById("historySubtitle").textContent = `${total} catatan analisis tersimpan`;
+
+      if (total > 0) {
+        document.getElementById("statLastLabel").textContent = list[0].label || "Tidak diketahui";
+        document.getElementById("statLastDate").textContent = list[0].date || "-";
+
+        const countPill = document.getElementById("historyCountPill");
+        countPill.textContent = `${total} data`;
+        countPill.classList.remove("hidden");
+
+        document.getElementById("historyEmptyState").classList.add("hidden");
+        document.getElementById("historyTableWrap").classList.remove("hidden");
+        document.getElementById("historyMobileCards").classList.remove("hidden");
+
+        const tbody = document.getElementById("historyTableBody");
+        const mobileWrap = document.getElementById("historyMobileCards");
+
+        tbody.innerHTML = list.map((item, idx) => {
+          const num = String(idx + 1).padStart(2, "0");
+          const filename = escapeHtml(item.filename || "captured.jpg");
+          const label = escapeHtml(item.label || "Tidak diketahui");
+          const labelClass = escapeHtml(String(item.label || "").toLowerCase());
+          const conf = Math.min(100, Math.max(0, Number(item.confidence) || 0));
+          const date = escapeHtml(item.date || "-");
+          return `
+            <tr>
+              <td class="row-index">${num}</td>
+              <td>
+                <div class="file-cell">
+                  <span class="thumb">
+                    <span class="thumb-fallback" style="display:grid;">
+                      <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
+                    </span>
+                  </span>
+                  <span class="file-name" title="${filename}">${filename}</span>
+                </div>
+              </td>
+              <td><span class="skin-badge ${labelClass}">${label}</span></td>
+              <td>
+                <div class="conf-cell">
+                  <span class="conf-number">${conf.toFixed(2)}%</span>
+                  <span class="conf-track">
+                    <span class="conf-fill" style="width: ${conf}%"></span>
+                  </span>
+                </div>
+              </td>
+              <td>
+                <span class="date-cell">
+                  <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                  ${date}
+                </span>
+              </td>
+            </tr>`;
+        }).join("");
+
+        mobileWrap.innerHTML = list.map((item) => {
+          const filename = escapeHtml(item.filename || "captured.jpg");
+          const label = escapeHtml(item.label || "Tidak diketahui");
+          const labelClass = escapeHtml(String(item.label || "").toLowerCase());
+          const conf = Math.min(100, Math.max(0, Number(item.confidence) || 0));
+          const date = escapeHtml(item.date || "-");
+          return `
+            <article class="history-mobile-card">
+              <div class="hm-top">
+                <span class="thumb">
+                  <span class="thumb-fallback" style="display:grid;">
+                    <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
+                  </span>
+                </span>
+                <div class="hm-file">
+                  <p class="file-name" title="${filename}">${filename}</p>
+                  <p class="hm-date">
+                    <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                    ${date}
+                  </p>
+                </div>
+              </div>
+              <div class="hm-bottom">
+                <span class="skin-badge ${labelClass}">${label}</span>
+                <div class="conf-cell">
+                  <span class="conf-number">${conf.toFixed(2)}%</span>
+                  <span class="conf-track">
+                    <span class="conf-fill" style="width: ${conf}%"></span>
+                  </span>
+                </div>
+              </div>
+            </article>`;
+        }).join("");
+      }
+    })();
+  </script>
+</body>
+</html>

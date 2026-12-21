@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#07060f" />
+  <meta name="description" content="SkinClassify membantu Anda mengenali jenis kulit dan mendapatkan rekomendasi perawatan personal dengan teknologi YOLO." />
+  <title>SkinClassify — Klasifikasi Jenis Kulit dengan AI</title>
+
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+</head>
+<body class="page-home">
+  <a class="skip-link" href="#konten">Lewati ke konten utama</a>
+
+  <!-- Ikon SVG lokal (tanpa ketergantungan CDN ikon) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .962 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.962 0z"/>
+      <path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>
+    </symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+      <path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+    </symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+    </symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
+    </symbol>
+    <symbol id="i-lightbulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>
+    </symbol>
+    <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+    </symbol>
+    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+    </symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>
+    </symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 7h10v10"/><path d="M7 17 17 7"/>
+    </symbol>
+  </svg>
+
+  <div class="bg-ambient" aria-hidden="true">
+    <span class="orb orb-pink"></span>
+    <span class="orb orb-purple"></span>
+    <span class="orb orb-indigo"></span>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="/#beranda" aria-label="SkinClassify — kembali ke beranda">
+        <span class="brand-mark">
+          <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">Skin<span>Classify</span></span>
+          <span class="brand-tag">AI Skin Analysis</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Navigasi utama">
+        <a class="nav-link active" href="/" aria-current="page">Utama</a>
+        <a class="nav-link nav-tentang" href="/#tentang">Tentang</a>
+        <a class="nav-link" href="/history">Riwayat</a>
+      </nav>
+
+      <a class="btn btn-primary btn-sm header-cta" href="/#klasifikasi">
+        <svg class="icon" aria-hidden="true"><use href="#i-scan"></use></svg>
+        Analisis Sekarang
+      </a>
+    </div>
+  </header>
+
+  <main id="konten">
+    <!-- ================= HERO ================= -->
+<section class="hero" id="beranda">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        AI Skin Analysis &middot; Powered by YOLO
+      </span>
+
+      <h1>
+        Kenali <span class="gradient-text">Jenis Kulitmu,</span> Temukan Perawatan yang Tepat.
+      </h1>
+
+      <p class="hero-lead">
+        Teknologi YOLO terdepan untuk menganalisis dan mengklasifikasikan jenis kulit Anda dengan akurasi tinggi.
+        Dapatkan rekomendasi perawatan yang tepat untuk kulit Anda.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#klasifikasi">
+          Coba Sekarang
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </a>
+        <a class="btn btn-ghost" href="#tentang">Pelajari Lebih Lanjut</a>
+      </div>
+
+      <div class="hero-metrics" aria-label="Ringkasan kemampuan SkinClassify">
+        <div class="metric">
+          <strong>4</strong>
+          <span>Jenis Kulit</span>
+        </div>
+        <div class="metric">
+          <strong>95%</strong>
+          <span>Akurasi Model</span>
+        </div>
+        <div class="metric">
+          <strong>3 Langkah</strong>
+          <span>Jepret &middot; Analisis &middot; Hasil</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-glow" aria-hidden="true"></div>
+
+      <div class="float-chip chip-top" aria-hidden="true">
+        <span class="chip-icon">
+          <svg class="icon"><use href="#i-zap"></use></svg>
+        </span>
+        <span class="chip-copy">
+          <strong>Analisis Real-time</strong>
+          <small>Hasil dalam hitungan detik</small>
+        </span>
+      </div>
+
+      <div class="scan-card" aria-hidden="true">
+        <div class="scan-head">
+          <div class="scan-head-left">
+            <span class="scan-logo">
+              <svg class="icon"><use href="#i-scan"></use></svg>
+            </span>
+            <div>
+              <p class="scan-title">Pemindaian Kulit</p>
+              <p class="scan-sub">YOLO Vision &middot; Realtime</p>
+            </div>
+          </div>
+          <span class="scan-live"><i></i>Aktif</span>
+        </div>
+
+        <div class="scan-stage">
+          <span class="scan-corner tl"></span>
+          <span class="scan-corner tr"></span>
+          <span class="scan-corner bl"></span>
+          <span class="scan-corner br"></span>
+
+          <span class="scan-ring ring-1"></span>
+          <span class="scan-ring ring-2"></span>
+          <span class="orb-core">
+            <svg class="icon"><use href="#i-sparkles"></use></svg>
+          </span>
+          <span class="scan-line"></span>
+
+          <span class="stage-pill">
+            <span class="pulse-dot"></span>
+            Menganalisis kulit...
+          </span>
+        </div>
+
+        <div class="scan-result">
+          <div class="scan-result-row">
+            <div>
+              <span class="scan-result-label">Perkiraan jenis kulit</span>
+              <strong class="scan-result-type">Kulit Normal</strong>
+            </div>
+            <span class="scan-score">95%</span>
+          </div>
+          <div class="scan-progress"><span></span></div>
+        </div>
+      </div>
+
+      <div class="float-chip chip-bottom" aria-hidden="true">
+        <span class="chip-icon chip-icon-alt">
+          <svg class="icon"><use href="#i-shield"></use></svg>
+        </span>
+        <span class="chip-copy">
+          <strong>Rekomendasi Personal</strong>
+          <small>Disesuaikan jenis kulitmu</small>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TENTANG ================= -->
+<section class="section" id="tentang">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        Tentang SkinClassify
+      </span>
+      <h2>Kecerdasan buatan untuk <span class="gradient-text">memahami kulit Anda</span></h2>
+      <p>
+        Platform inovatif yang menggunakan kecerdasan buatan untuk membantu Anda memahami jenis kulit dengan lebih baik.
+      </p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature-card">
+        <div class="feature-head">
+          <span class="feature-icon">
+            <svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>
+          </span>
+          <span class="feature-num">01</span>
+        </div>
+        <h3>Akurasi Tinggi</h3>
+        <p>Menggunakan model YOLO yang telah dilatih dengan ribuan data kulit untuk hasil yang presisi.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-head">
+          <span class="feature-icon">
+            <svg class="icon" aria-hidden="true"><use href="#i-zap"></use></svg>
+          </span>
+          <span class="feature-num">02</span>
+        </div>
+        <h3>Cepat &amp; Mudah</h3>
+        <p>Proses klasifikasi hanya membutuhkan beberapa detik dengan antarmuka yang user-friendly.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-head">
+          <span class="feature-icon">
+            <svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>
+          </span>
+          <span class="feature-num">03</span>
+        </div>
+        <h3>Rekomendasi Personal</h3>
+        <p>Dapatkan saran perawatan kulit yang disesuaikan dengan hasil klasifikasi Anda.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TEKNOLOGI YOLO ================= -->
+<section class="section section-tech" id="teknologi">
+  <div class="container">
+    <div class="tech-panel">
+      <div class="tech-copy">
+        <span class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          Teknologi YOLO
+        </span>
+        <h2>Analisis cerdas dalam <span class="gradient-text">sekali lihat</span></h2>
+        <p class="tech-desc">
+          You Only Look Once (YOLO) adalah algoritma deep learning yang revolusioner untuk deteksi dan klasifikasi
+          objek real-time.
+        </p>
+
+        <h3 class="tech-subtitle">Mengapa YOLO?</h3>
+        <div class="tech-list">
+          <div class="tech-item">
+            <span class="tech-item-icon">
+              <svg class="icon" aria-hidden="true"><use href="#i-zap"></use></svg>
+            </span>
+            <div>
+              <h4>Kecepatan Tinggi</h4>
+              <p>Mampu memproses gambar dalam hitungan milidetik.</p>
+            </div>
+          </div>
+
+          <div class="tech-item">
+            <span class="tech-item-icon">
+              <svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>
+            </span>
+            <div>
+              <h4>Akurasi Presisi</h4>
+              <p>Tingkat akurasi hingga 95% dalam klasifikasi jenis kulit.</p>
+            </div>
+          </div>
+
+          <div class="tech-item">
+            <span class="tech-item-icon">
+              <svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>
+            </span>
+            <div>
+              <h4>Multi-Class Detection</h4>
+              <p>Dapat mengidentifikasi berbagai jenis kulit sekaligus.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="ai-card">
+        <div class="ai-card-glow" aria-hidden="true"></div>
+        <span class="ai-card-icon">
+          <svg class="icon" aria-hidden="true"><use href="#i-lightbulb"></use></svg>
+        </span>
+        <h3>AI-Powered Analysis</h3>
+        <p>Model yang telah dilatih dengan dataset komprehensif untuk memberikan hasil terbaik.</p>
+
+        <div class="ai-divider"></div>
+
+        <div class="pipeline">
+          <div class="pipeline-step">
+            <span class="pipeline-dot">01</span>
+            <div>
+              <p class="pipeline-title">Ambil Gambar</p>
+              <p class="pipeline-desc">Jepret foto area kulit dengan pencahayaan yang cukup.</p>
+            </div>
+          </div>
+          <div class="pipeline-step">
+            <span class="pipeline-dot">02</span>
+            <div>
+              <p class="pipeline-title">Analisis YOLO</p>
+              <p class="pipeline-desc">Model mengklasifikasikan jenis kulit secara cepat dan akurat.</p>
+            </div>
+          </div>
+          <div class="pipeline-step">
+            <span class="pipeline-dot">03</span>
+            <div>
+              <p class="pipeline-title">Hasil &amp; Rekomendasi</p>
+              <p class="pipeline-desc">Dapatkan saran perawatan yang sesuai dengan jenis kulit Anda.</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ================= KLASIFIKASI ================= -->
+<section class="section section-analyzer" id="klasifikasi">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        Mulai Sekarang
+      </span>
+      <h2>Coba <span class="gradient-text">Klasifikasi Kulit</span></h2>
+      <p>Arahkan kamera ke area kulit Anda dan ambil gambar untuk dianalisis.</p>
+    </div>
+
+    <div class="analyzer-grid">
+      <!-- Kamera -->
+      <div class="camera-card glass-card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <span class="card-icon">
+              <svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg>
+            </span>
+            <div>
+              <h3 class="card-title">Kamera Realtime</h3>
+              <p class="card-subtitle">Posisikan area kulit di dalam bingkai</p>
+            </div>
+          </div>
+          <span class="live-badge" id="liveBadge"><i></i>Live</span>
+        </div>
+
+        <div class="camera-stage" id="cameraStage">
+          <video id="cameraStream" autoplay playsinline muted></video>
+          <canvas id="capturedCanvas" class="hidden"></canvas>
+
+          <div class="camera-frame" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+
+          <span class="camera-hint" id="cameraHint">Posisikan area kulit di dalam bingkai</span>
+
+          <div class="camera-flash" id="cameraFlash" aria-hidden="true"></div>
+
+          <div class="camera-status" id="cameraStatus" role="status" aria-live="polite">
+            <div class="status-visual" aria-hidden="true">
+              <span class="status-spinner"></span>
+              <svg class="icon status-error-icon"><use href="#i-alert"></use></svg>
+            </div>
+            <div>
+              <p class="status-title" id="cameraStatusTitle">Menghubungkan kamera...</p>
+              <p class="status-text" id="cameraStatusText">Izinkan akses kamera untuk memulai pemindaian.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="retryCameraBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+              Coba Lagi
+            </button>
+          </div>
+        </div>
+
+        <div class="camera-toolbar">
+          <button id="captureBtn" class="btn btn-primary" type="button" disabled>
+            <svg class="icon btn-icon" aria-hidden="true"><use href="#i-camera"></use></svg>
+            <span id="captureBtnText">Jepret Foto</span>
+          </button>
+          <button id="analyzeBtn" class="btn btn-violet" type="button" disabled>
+            <svg class="icon btn-icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>
+            <span id="analyzeBtnText">Analisis Kulit</span>
+          </button>
+        </div>
+
+        <p class="camera-note">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          <span>Gunakan pencahayaan yang cukup dan pastikan area kulit terlihat jelas agar hasil analisis lebih optimal.</span>
+        </p>
+      </div>
+
+      <!-- Hasil -->
+      <aside class="result-panel glass-card" aria-live="polite">
+        <div class="result-placeholder" id="resultPlaceholder">
+          <div class="placeholder-icon">
+            <span class="placeholder-ring"></span>
+            <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>
+          </div>
+          <h3>Hasil analisis akan muncul di sini</h3>
+          <p>
+            Jepret foto area kulit Anda, lalu tekan tombol <strong>Analisis Kulit</strong> untuk melihat jenis kulit,
+            tingkat keyakinan, dan rekomendasi perawatan.
+          </p>
+          <div class="mini-steps" aria-hidden="true">
+            <span><b>1</b>Jepret</span>
+            <span><b>2</b>Analisis</span>
+            <span><b>3</b>Hasil</span>
+          </div>
+        </div>
+
+        <section class="result-content hidden" id="resultSection" aria-labelledby="resultTitle">
+          <div class="result-head">
+            <div class="card-head-left">
+              <span class="card-icon">
+                <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>
+              </span>
+              <div>
+                <h3 class="card-title" id="resultTitle">Hasil Klasifikasi</h3>
+                <p class="card-subtitle">Berdasarkan analisis gambar Anda</p>
+              </div>
+            </div>
+            <span class="done-badge">
+              <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+              Selesai
+            </span>
+          </div>
+
+          <div class="result-type-block">
+            <div class="result-type-top">
+              <span class="result-label">Jenis Kulit</span>
+              <span id="confidenceBadge" class="confidence-badge">--</span>
+            </div>
+            <h4 id="skinType" class="skin-type">--</h4>
+            <p id="skinDesc" class="skin-desc"></p>
+          </div>
+
+          <div class="confidence-block">
+            <div class="confidence-row">
+              <span>Tingkat keyakinan model</span>
+              <strong id="confidenceValue">0%</strong>
+            </div>
+            <div class="meter-track" role="presentation">
+              <div id="confidenceBar" class="meter-fill"></div>
+            </div>
+          </div>
+
+          <div class="recommendation-box">
+            <div class="rec-head">
+              <span class="rec-icon">
+                <svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>
+              </span>
+              <p>Rekomendasi Perawatan</p>
+            </div>
+            <ul id="rekomendasiList"></ul>
+          </div>
+
+          <div class="result-actions">
+            <button id="newAnalysisBtn" class="btn btn-primary btn-block" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+              Ambil Gambar Baru
+            </button>
+            <a class="btn btn-ghost" href="/history">
+              <svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg>
+              Riwayat
+            </a>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<div class="toast-container" id="toastContainer" aria-live="assertive" aria-atomic="true"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="/#beranda" aria-label="SkinClassify — kembali ke beranda">
+            <span class="brand-mark">
+              <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>
+            </span>
+            <span class="brand-copy">
+              <span class="brand-name">Skin<span>Classify</span></span>
+              <span class="brand-tag">AI Skin Analysis</span>
+            </span>
+          </a>
+          <p>Membantu Anda memahami jenis kulit dan merawatnya dengan lebih percaya diri, didukung teknologi computer vision YOLO.</p>
+        </div>
+
+        <div class="footer-links">
+          <div class="footer-col">
+            <p class="footer-heading">Navigasi</p>
+            <a href="/#beranda">Utama</a>
+            <a href="/history">Riwayat</a>
+          </div>
+          <div class="footer-col">
+            <p class="footer-heading">Jelajahi</p>
+            <a href="/#tentang">Tentang</a>
+            <a href="/#teknologi">Teknologi YOLO</a>
+            <a href="/#klasifikasi">Klasifikasi Kulit</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 SkinClassify. Dibuat untuk penelitian capstone.</p>
+        <p class="footer-note">Hasil analisis bukan pengganti diagnosis medis profesional.</p>
+      </div>
+    </div>
+  </footer>
+
+    <script src="/static/js/predict.js"></script>
+  <script src="/static/js/script.js"></script>
+</body>
+</html>
